@@ -21,7 +21,8 @@ button,input,textarea{font:inherit}
 </head>
 <body>
 <style>
-header{background:var(--blue);color:#fff;padding:22px 16px}
+header{background:var(--hdr);color:#fff;padding:22px 16px;transition:background .3s}
+:root{--hdr:#1d5fa8}body.math{--hdr:#1f5a45}
 header div{max-width:860px;margin:auto}
 header h1 span{font-family:Poqrik;font-weight:400;font-size:1.15em;margin-inline-start:10px;opacity:.95}
 header p{margin:6px 0 0;opacity:.92}
@@ -57,8 +58,20 @@ textarea.fld{min-height:200px;resize:vertical;font-family:"Noto Sans Armenian",S
 .go{display:block;margin:22px auto 0;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:14px 34px;font-size:18px;font-weight:600;cursor:pointer;min-height:48px}
 .go:hover{filter:brightness(1.07)}
 </style>
-<header><div><h1>Գրչագրի գեներատոր</h1><p class="h2">Генератор армянских прописей</p><p>Գրեք տեքստը՝ կստանաք թերթ, որտեղ երեխան գրում է կետագծված տառերի վրայով և սովորում ճիշտ միացնել դրանք։</p><p>Напишите текст — получите лист, где ребёнок обводит пунктирные буквы и учится соединять их правильно.</p></div></header>
+<header><div><h1 id="hT">Գրչագրի գեներատոր</h1><p class="h2" id="hR">Генератор армянских прописей</p><p id="hA">Գրեք տեքստը՝ կստանաք թերթ, որտեղ երեխան գրում է կետագծված տառերի վրայով և սովորում ճիշտ միացնել դրանք։</p><p id="hB">Напишите текст — получите лист, где ребёнок обводит пунктирные буквы и учится соединять их правильно.</p></div></header>
 <main>
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tabs button{flex:1 1 200px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:600;cursor:pointer;padding:8px 14px}
+.tabs button[aria-selected=true]{background:var(--hdr);border-color:var(--hdr);color:#fff}
+.nums{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.nums label{display:flex;gap:8px;align-items:center}
+.nums input{width:110px;text-align:center}
+</style>
+<nav class="tabs" role="tablist" aria-label="Раздел">
+  <button id="tabCopy" role="tab" type="button" aria-selected="true">Գրչագիր · Прописи</button>
+  <button id="tabMath" role="tab" type="button" aria-selected="false">Մաթեմատիկա · Математика</button>
+</nav>
 <section id="form" class="card">
   <h2>Вид страницы<span class="hy">Էջի տեսակը</span></h2>
   <div class="opts" id="pageOpts"></div>
@@ -81,6 +94,27 @@ textarea.fld{min-height:200px;resize:vertical;font-family:"Noto Sans Armenian",S
   <p class="warn" id="miss" hidden></p>
   <button class="go" id="ok" type="button">Հաստատել · Подтвердить</button>
 </section>
+<section id="mform" class="card" hidden>
+  <h2>Քանի՞ օրինակ<span class="hy">Сколько примеров</span></h2>
+  <div class="row" id="mcountOpts"></div>
+  <p class="hint">30 օրինակ մեկ թերթում · 30 примеров на листе</p>
+  <h2>Առաջադրանքի տեսակը<span class="hy">Вид задания</span></h2>
+  <div class="row" id="mtypeOpts"></div>
+  <h2>Գործողություններ<span class="hy">Действия</span></h2>
+  <div class="row" id="mopsOpts"></div>
+  <p class="warn" id="mopsWarn" hidden>Ընտրեք գոնե մեկ գործողություն · Выберите хотя бы одно действие</p>
+  <h2>Թվերի միջակայքը<span class="hy">Диапазон чисел</span></h2>
+  <div class="nums">
+    <label>սկսած · от <input class="fld" type="number" id="mfrom" min="0" max="1000" inputmode="numeric"></label>
+    <label>մինչև · до <input class="fld" type="number" id="mto" min="1" max="1000" inputmode="numeric"></label>
+  </div>
+  <p class="hint">Բազմապատկումը և բաժանումը՝ բազմապատկման աղյուսակի սահմաններում (մինչև 10)։<br>Умножение и деление — в пределах таблицы умножения (до 10).</p>
+  <label class="chk"><input type="checkbox" id="mans" checked> <span>Отдельный лист с ответами для учителя<span class="hy">Առանձին թերթ՝ պատասխաններով ուսուցչի համար</span></span></label>
+  <label class="chk"><input type="checkbox" id="mname" checked> <span>Поле «Անուն» (имя) вверху листа<span class="hy">«Անուն» դաշտը թերթի վերևում</span></span></label>
+  <h2><label for="mtask">Задание<span class="hy">Առաջադրանք</span></label></h2>
+  <input class="fld" id="mtask" maxlength="50" autocomplete="off">
+  <button class="go" id="mok" type="button">Ստեղծել · Сгенерировать</button>
+</section>
 <style>
 #result[hidden]{display:none}
 .bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;background:var(--bg)}
@@ -98,7 +132,7 @@ footer p{margin:4px 0}
 #pages canvas{width:100%;max-width:800px;background:#fff;box-shadow:0 2px 14px rgb(0 0 0/.18);border-radius:2px}
 </style>
 <section id="result" hidden>
-  <div class="bar"><button id="back" type="button">← Փոխել · Изменить</button><button id="prn" class="pdf" type="button">Տպել · Печать</button><button id="pdf" type="button">PDF · Скачать</button><span id="msg" role="status"></span></div>
+  <div class="bar"><button id="back" type="button">← Փոխել · Изменить</button><button id="regen" type="button" hidden>↻ Նոր օրինակներ · Новые примеры</button><button id="prn" class="pdf" type="button">Տպել · Печать</button><button id="pdf" type="button">PDF · Скачать</button><span id="msg" role="status"></span></div>
   <div id="pages"></div>
 </section>
 </main>
@@ -634,6 +668,7 @@ function layout(o){
 }
 
 function drawPage(ctx,k,G,pi){
+  if(G.kind==="math")return drawMath(ctx,k,G,pi);
   const {W,H,xh,fs,ascR,pitch,L,red,x0,o}=G,P=G.pages[pi],y0=P.y0,yB=y0+P.n*pitch;
   ctx.save();ctx.scale(k,k);
   ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
@@ -683,9 +718,9 @@ function thumbs(){
     x.restore();}
 }
 
-let G=null;
-function render(){
-  G=layout(get());
+let G=null,mode="copy";
+function render(){G=mode==="math"?buildMath(getM()):layout(get());draw();}
+function draw(){
   const box=$("pages");box.textContent="";
   const cssW=Math.min(box.clientWidth||800,800),k=cssW*(devicePixelRatio||1)/G.W;
   G.pages.forEach((p,i)=>{const c=document.createElement("canvas");c.width=Math.round(G.W*k);c.height=Math.round(G.H*k);
@@ -700,6 +735,99 @@ function checkMissing(){
   $("miss").textContent=miss.length?`Այս նշանները տառատեսակում չկան՝ ${miss.join(" ")}։ Ստուգեք՝ միացված է արդյոք հայերեն դասավորությունը։ · Этих знаков нет в прописном шрифте — они выйдут обычным шрифтом. Проверьте армянскую раскладку.`:"";
 }
 const upd=()=>{$("left").textContent=$("left2").textContent=50-$("task").value.length;checkMissing();save();};
+
+/* ---------- math worksheets ---------- */
+const MCOUNT=[["10","10"],["20","20"],["30","30"],["60","60 (2 թերթ · 2 листа)"],["90","90 (3 թերթ · 3 листа)"]];
+const MTYPE=[["ex","Օրինակներ","Примеры"],["eq","Հավասարումներ","Уравнения"],["mix","Խառը","Вперемешку"]];
+const MOPS=[["add","+ գումարում","сложение"],["sub","− հանում","вычитание"],["mul","· բազմապատկում","умножение"],["div",": բաժանում","деление"]];
+$("mcountOpts").innerHTML=MCOUNT.map(([v,l])=>`<label class="pill"><input type="radio" name="mcount" id="mcount-${v}" value="${v}"><span>${l}</span></label>`).join("");
+$("mtypeOpts").innerHTML=MTYPE.map(([v,a,r])=>`<label class="pill"><input type="radio" name="mtype" id="mtype-${v}" value="${v}"><span>${a}<span class="hy">${r}</span></span></label>`).join("");
+$("mopsOpts").innerHTML=MOPS.map(([v,a,r])=>`<label class="pill"><input type="checkbox" id="op-${v}" value="${v}"><span>${a}<span class="hy">${r}</span></span></label>`).join("");
+const MKEY="arm-math-v1",SYM={add:"+",sub:"\u2212",mul:"\u00b7",div:":"};
+function loadM(){let d={};try{d=JSON.parse(localStorage.getItem(MKEY)||"{}")}catch(e){}
+  ($(`mcount-${d.count}`)||$("mcount-20")).checked=true;($(`mtype-${d.type}`)||$("mtype-ex")).checked=true;
+  const ops=d.ops||["add","sub"];for(const [v] of MOPS)$(`op-${v}`).checked=ops.includes(v);
+  $("mfrom").value=d.from??1;$("mto").value=d.to??10;$("mans").checked=d.ans??true;$("mname").checked=d.name??true;
+  $("mtask").value=d.task??"Լուծի՛ր օրինակները։";}
+function getM(){
+  let from=Math.max(0,Math.min(1000,parseInt($("mfrom").value)||0)),to=Math.max(1,Math.min(1000,parseInt($("mto").value)||10));
+  if(from>to)[from,to]=[to,from];
+  return {count:+document.querySelector("input[name=mcount]:checked").value,type:document.querySelector("input[name=mtype]:checked").value,
+    ops:MOPS.map(([v])=>v).filter(v=>$(`op-${v}`).checked),from,to,ans:$("mans").checked,name:$("mname").checked,task:$("mtask").value.trim()};}
+function saveM(){try{localStorage.setItem(MKEY,JSON.stringify(getM()))}catch(e){}}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function makeItem(op,o){
+  const {from,to}=o;let a,b,r;
+  if(op==="add"){for(let i=0;i<60;i++){a=rnd(from,to);b=rnd(from,to);if(a+b<=to)break;}if(a+b>to&&from*2<=to){a=rnd(from,Math.floor(to/2));b=rnd(from,to-a);}r=a+b;}
+  else if(op==="sub"){a=rnd(from,to);b=rnd(Math.min(from,a),a);r=a-b;}
+  else{let lo=from>=10?2:from,hi=Math.min(Math.max(to,2),10);if(lo>hi)lo=hi;
+    if(op==="mul"){a=rnd(lo,hi);b=rnd(lo,hi);r=a*b;}
+    else{b=rnd(Math.max(lo,1),Math.max(hi,1));r=rnd(lo,hi);a=b*r;}}
+  return {a,op,b,r};
+}
+function genItems(o){
+  const out=[],seen=new Set();
+  for(let n=0;n<o.count;n++){let it;
+    for(let t=0;t<80;t++){const op=o.ops[rnd(0,o.ops.length-1)];it=makeItem(op,o);
+      it.hide=o.type==="ex"?-1:o.type==="eq"?rnd(0,1):(Math.random()<.5?-1:rnd(0,1));
+      const key=`${it.a}${it.op}${it.b}|${it.hide}`;if(!seen.has(key)){seen.add(key);break;}}
+    out.push(it);}
+  return out;
+}
+function buildMath(o){
+  const items=genItems(o),per=30,pages=[];
+  for(let i=0;i<items.length;i+=per)pages.push({items:items.slice(i,i+per),ans:false});
+  if(o.ans)for(let i=0;i<items.length;i+=per)pages.push({items:items.slice(i,i+per),ans:true});
+  return {kind:"math",W:210,H:297,o,pages};
+}
+function drawMath(ctx,k,G,pi){
+  const {W,H,o}=G,P=G.pages[pi],C=5;
+  ctx.save();ctx.scale(k,k);ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+  const ln=(a,b,c,d,col,wd)=>{ctx.strokeStyle=col;ctx.lineWidth=wd;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();};
+  let y=12;ctx.fillStyle="#222";ctx.textBaseline="alphabetic";
+  const first=pi===0||(P.ans&&!G.pages[pi-1].ans);
+  if(P.ans){y+=5;ctx.font=`600 4.6px ${PRINT_FONT}`;ctx.fillText("Պատասխաններ · Ответы",15,y);}
+  else if(first){
+    if(o.name){y+=5;ctx.font=`4.6px ${PRINT_FONT}`;const lx=W-92;ctx.fillText("Անուն",lx,y);ln(lx+17,y+.6,200,y+.6,"#555",.25);}
+    if(o.task){y+=o.name?9:6;ctx.font=`600 4.4px ${PRINT_FONT}`;ctx.fillText(o.task,15,y);}
+  }
+  const gy0=Math.ceil((y+5)/C)*C,gy1=290;
+  for(let yy=gy0;yy<=gy1+.01;yy+=C)ln(5,yy,205,yy,"#a9c0dd",.15);
+  for(let xx=5;xx<=205.01;xx+=C)ln(xx,gy0,xx,gy1,"#a9c0dd",.15);
+  ln(200,gy0-3,200,H,"#e5383b",.4);
+  const fs=3.9*EM/1400;ctx.font=`${fs}px Poqrik`;
+  const cell=(ch,cx,by,col)=>{ctx.fillStyle=col;const w=ctx.measureText(ch).width;ctx.fillText(ch,cx+(C-w)/2-.25,by-.45);};
+  const opMark=(s,x,y)=>{ctx.strokeStyle="#111";ctx.fillStyle="#111";ctx.lineWidth=.32;ctx.lineCap="round";const h=1.05;
+    const L=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+    const D=(dx,dy)=>{ctx.beginPath();ctx.arc(x+dx,y+dy,.33,0,7);ctx.fill();};
+    if(s==="+"){L(x-h,y,x+h,y);L(x,y-h,x,y+h);}else if(s==="="){L(x-h,y-.55,x+h,y-.55);L(x-h,y+.55,x+h,y+.55);}
+    else if(s===":"){D(0,-.8);D(0,.8);}else if(s==="\u00b7"){D(0,0);}else L(x-h,y,x+h,y);};
+  const num=(v,cx,by,col)=>{for(const d of String(v)){cell(d,cx,by,col);cx+=C;}return cx;};
+  P.items.forEach((it,i)=>{
+    const col=Math.floor(i/15),row=i%15,cx0=col?110:15,by=gy0+2*C+row*3*C;
+    const toks=[it.a,SYM[it.op],it.b,"=",it.r];let cx=cx0;
+    toks.forEach((tk,j)=>{
+      const hidden=(j===0&&it.hide===0)||(j===2&&it.hide===1),answer=j===4&&it.hide===-1;
+      if(typeof tk==="number"){
+        const n=String(tk).length;
+        if(hidden){ctx.strokeStyle="#333";ctx.lineWidth=.3;ctx.strokeRect(cx+.5,by-C+.5,n*C-1,C-1);if(P.ans)num(tk,cx,by,"#1f6fd1");cx+=n*C;}
+        else if(answer){if(P.ans)num(tk,cx,by,"#1f6fd1");cx+=n*C;}
+        else cx=num(tk,cx,by,"#111");
+      }else{opMark(tk,cx+C/2,by-1.95);cx+=C;}
+      cx+=C;
+    });
+  });
+  ctx.restore();
+}
+const HDR={copy:["Գրչագրի գեներատոր","Генератор армянских прописей","Գրեք տեքստը՝ կստանաք թերթ, որտեղ երեխան գրում է կետագծված տառերի վրայով և սովորում ճիշտ միացնել դրանք։","Напишите текст — получите лист, где ребёнок обводит пунктирные буквы и учится соединять их правильно."],
+  math:["Մաթեմատիկական օրինակներ","Примеры по математике","Ընտրեք գործողությունները և թվերը՝ կստանաք վանդակավոր թերթ՝ օրինակներով կամ հավասարումներով, ինչպես մաթեմատիկայի տետրում։","Выберите действия и числа — получите лист в клетку с примерами или уравнениями, как в тетради по математике."]};
+function setMode(m){
+  document.body.classList.toggle("math",m==="math");
+  ["hT","hR","hA","hB"].forEach((id,i)=>$(id).textContent=HDR[m][i]);
+  mode=m;$("tabCopy").setAttribute("aria-selected",m==="copy");$("tabMath").setAttribute("aria-selected",m==="math");
+  $("result").hidden=true;$("form").hidden=m!=="copy";$("mform").hidden=m!=="math";$("msg").textContent="";
+  try{history.replaceState(null,"",m==="math"?"#math":location.pathname+location.search)}catch(e){}
+}
 
 /* ---------- PDF ---------- */
 let dl,jsLoaded=window.jspdf?Promise.resolve():null;
@@ -718,7 +846,7 @@ async function makePdf(){
       doc.addImage(c.toDataURL("image/jpeg",.93),"JPEG",0,0,G.W,G.H,undefined,"FAST");
       $("msg").textContent=`PDF… ${i+1} / ${G.pages.length}`;
     }
-    const blob=doc.output("blob"),name="propis-hayeren.pdf";
+    const blob=doc.output("blob"),name=G.kind==="math"?"matematika.pdf":"propis-hayeren.pdf";
     if(window.claude?.use){
       dl=dl||await window.claude.use("downloads");
       if(!dl){$("msg").textContent="Здесь скачать не получится — откройте страницу на компьютере в браузере.";return;}
@@ -746,11 +874,20 @@ async function doPrint(){
 load();upd();
 for(const id of ["task","txt"])$(id).addEventListener("input",upd);
 $("form").addEventListener("change",save);
-$("ok").addEventListener("click",()=>{save();$("form").hidden=true;$("result").hidden=false;scrollTo(0,0);render();});
-$("back").addEventListener("click",()=>{$("result").hidden=true;$("form").hidden=false;$("msg").textContent="";});
+$("ok").addEventListener("click",()=>{save();$("form").hidden=true;$("result").hidden=false;$("regen").hidden=true;scrollTo(0,0);render();});
+loadM();
+$("mform").addEventListener("change",()=>{$("mopsWarn").hidden=MOPS.some(([v])=>$(`op-${v}`).checked);saveM();});
+$("mtask").addEventListener("input",saveM);
+$("mok").addEventListener("click",()=>{const o=getM();if(!o.ops.length){$("mopsWarn").hidden=false;return;}
+  saveM();$("mform").hidden=true;$("result").hidden=false;$("regen").hidden=false;scrollTo(0,0);render();});
+$("regen").addEventListener("click",render);
+$("back").addEventListener("click",()=>{$("result").hidden=true;$("form").hidden=mode!=="copy";$("mform").hidden=mode!=="math";$("msg").textContent="";});
+$("tabCopy").addEventListener("click",()=>setMode("copy"));
+$("tabMath").addEventListener("click",()=>setMode("math"));
+if(location.hash==="#math")setMode("math");
 $("pdf").addEventListener("click",makePdf);
 $("prn").addEventListener("click",doPrint);
-let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!$("result").hidden)render();},200);});
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!$("result").hidden&&G)draw();},200);});
 Promise.all([document.fonts.load("40px Poqrik","Աա"),document.fonts.load(`16px "Noto Sans Armenian"`,"Անուն").catch(()=>{})]).then(thumbs);
 }
 </script>
