@@ -1,6 +1,6 @@
 // Keeps the site on the phone so it opens without internet.
 // With internet the newest version is taken from the site; when there is no internet (or it is very slow), the saved copy is shown.
-const CACHE="copybook-a2a8b935";
+const CACHE="copybook-c99c1593";
 const FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
